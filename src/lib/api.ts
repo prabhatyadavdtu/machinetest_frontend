@@ -52,16 +52,6 @@ export const weatherAPI = {
   getByLocationId: (locationId: number) =>
     api.get(`/api/Weather/${locationId}`),
 
-  // create: (
-  //   locationId: number,
-  //   data: {
-  //     temperature: number;
-  //     humidity: number;
-  //     windSpeed: number;
-  //     precipitation: number;
-  //   }
-  // ) => api.post(`/api/Weather/${locationId}`, data),
-
   // Create new weather record for a location
   add: (
     locationId: number,

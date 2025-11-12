@@ -152,9 +152,32 @@ const Dashboard = () => {
     }
   };
 
-  const handleEdit = (location: Location) => {
-    setEditingLocation(location);
-    setDialogOpen(true);
+  // const handleEdit = (location: Location) => {
+  //   setEditingLocation(location);
+  //   setDialogOpen(true);
+  // };
+
+  const handleEdit = async (location: Location) => {
+    try {
+      setLoading(true);
+      // fetch the weather for this location
+      const weatherRes = await weatherAPI.getByLocationId(location.id);
+      const weather = weatherRes.data;
+
+      // merge weather with location object
+      const locationWithWeather = { ...location, weather };
+
+      setEditingLocation(locationWithWeather);
+      setDialogOpen(true);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to load weather for this location",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleAddNew = () => {

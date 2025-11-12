@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import FloatingLabelInput from "./FloatingLabelInput";
 
 interface Props {
   open: boolean;
@@ -83,50 +84,50 @@ export default function LocationDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-3 mt-3">
-          <Input
+          <FloatingLabelInput
             name="name"
-            placeholder="Location name"
+            label="Location name"
             value={form.name}
             onChange={handleChange}
             required
           />
-          <Input
+          <FloatingLabelInput
             name="latitude"
-            placeholder="Latitude"
+            label="Latitude"
             value={form.latitude}
             onChange={handleChange}
             required
           />
-          <Input
+          <FloatingLabelInput
             name="longitude"
-            placeholder="Longitude"
+            label="Longitude"
             value={form.longitude}
             onChange={handleChange}
             required
           />
 
           <div className="grid grid-cols-2 gap-2 mt-4">
-            <Input
+            <FloatingLabelInput
               name="temperature"
-              placeholder="Temperature (°C)"
+              label="Temperature (°C)"
               value={form.temperature}
               onChange={handleChange}
             />
-            <Input
+            <FloatingLabelInput
               name="humidity"
-              placeholder="Humidity (%)"
+              label="Humidity (%)"
               value={form.humidity}
               onChange={handleChange}
             />
-            <Input
+            <FloatingLabelInput
               name="windSpeed"
-              placeholder="Wind Speed (m/s)"
+              label="Wind Speed (m/s)"
               value={form.windSpeed}
               onChange={handleChange}
             />
-            <Input
+            <FloatingLabelInput
               name="precipitation"
-              placeholder="Precipitation (mm)"
+              label="Precipitation (mm)"
               value={form.precipitation}
               onChange={handleChange}
             />

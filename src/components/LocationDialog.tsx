@@ -1,139 +1,142 @@
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+// LocationDialog.tsx
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Loader2 } from 'lucide-react';
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
-interface LocationDialogProps {
+interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  location?: {
-    id: number;
-    name: string;
-    latitude: number;
-    longitude: number;
-  } | null;
-  onSubmit: (data: { name: string; latitude: number; longitude: number }) => Promise<void>;
+  location?: any;
+  onSubmit: (data: any) => Promise<void>;
 }
 
-const LocationDialog = ({ open, onOpenChange, location, onSubmit }: LocationDialogProps) => {
-  const [name, setName] = useState('');
-  const [latitude, setLatitude] = useState('');
-  const [longitude, setLongitude] = useState('');
-  const [loading, setLoading] = useState(false);
+export default function LocationDialog({
+  open,
+  onOpenChange,
+  location,
+  onSubmit,
+}: Props) {
+  const [form, setForm] = useState({
+    name: "",
+    latitude: "",
+    longitude: "",
+    temperature: "",
+    humidity: "",
+    windSpeed: "",
+    precipitation: "",
+  });
 
   useEffect(() => {
     if (location) {
-      setName(location.name);
-      setLatitude(location.latitude.toString());
-      setLongitude(location.longitude.toString());
+      setForm({
+        name: location.name,
+        latitude: location.latitude,
+        longitude: location.longitude,
+        temperature: location.weather?.temperature ?? "",
+        humidity: location.weather?.humidity ?? "",
+        windSpeed: location.weather?.windSpeed ?? "",
+        precipitation: location.weather?.precipitation ?? "",
+      });
     } else {
-      setName('');
-      setLatitude('');
-      setLongitude('');
+      setForm({
+        name: "",
+        latitude: "",
+        longitude: "",
+        temperature: "",
+        humidity: "",
+        windSpeed: "",
+        precipitation: "",
+      });
     }
-  }, [location, open]);
+  }, [location]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-    try {
-      await onSubmit({
-        name,
-        latitude: parseFloat(latitude),
-        longitude: parseFloat(longitude),
-      });
-      onOpenChange(false);
-    } catch (error) {
-      // Error handled by parent
-    } finally {
-      setLoading(false);
-    }
+    await onSubmit({
+      name: form.name,
+      latitude: parseFloat(form.latitude),
+      longitude: parseFloat(form.longitude),
+      temperature: parseFloat(form.temperature),
+      humidity: parseFloat(form.humidity),
+      windSpeed: parseFloat(form.windSpeed),
+      precipitation: parseFloat(form.precipitation),
+    });
+    onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{location ? 'Edit Location' : 'Add New Location'}</DialogTitle>
-          <DialogDescription>
-            {location ? 'Update the location details' : 'Enter the details for the new location'}
-          </DialogDescription>
+          <DialogTitle>
+            {location ? "Edit Location" : "Add Location"}
+          </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit}>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Location Name</Label>
-              <Input
-                id="name"
-                placeholder="e.g., New York"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                disabled={loading}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="latitude">Latitude</Label>
-              <Input
-                id="latitude"
-                type="number"
-                step="any"
-                placeholder="e.g., 40.7128"
-                value={latitude}
-                onChange={(e) => setLatitude(e.target.value)}
-                required
-                disabled={loading}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="longitude">Longitude</Label>
-              <Input
-                id="longitude"
-                type="number"
-                step="any"
-                placeholder="e.g., -74.0060"
-                value={longitude}
-                onChange={(e) => setLongitude(e.target.value)}
-                required
-                disabled={loading}
-              />
-            </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3 mt-3">
+          <Input
+            name="name"
+            placeholder="Location name"
+            value={form.name}
+            onChange={handleChange}
+            required
+          />
+          <Input
+            name="latitude"
+            placeholder="Latitude"
+            value={form.latitude}
+            onChange={handleChange}
+            required
+          />
+          <Input
+            name="longitude"
+            placeholder="Longitude"
+            value={form.longitude}
+            onChange={handleChange}
+            required
+          />
+
+          <div className="grid grid-cols-2 gap-2 mt-4">
+            <Input
+              name="temperature"
+              placeholder="Temperature (°C)"
+              value={form.temperature}
+              onChange={handleChange}
+            />
+            <Input
+              name="humidity"
+              placeholder="Humidity (%)"
+              value={form.humidity}
+              onChange={handleChange}
+            />
+            <Input
+              name="windSpeed"
+              placeholder="Wind Speed (m/s)"
+              value={form.windSpeed}
+              onChange={handleChange}
+            />
+            <Input
+              name="precipitation"
+              placeholder="Precipitation (mm)"
+              value={form.precipitation}
+              onChange={handleChange}
+            />
           </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={loading}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={loading}>
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
-                </>
-              ) : location ? (
-                'Update'
-              ) : (
-                'Create'
-              )}
-            </Button>
-          </DialogFooter>
+
+          <Button type="submit" className="w-full mt-4">
+            {location ? "Update" : "Add"}
+          </Button>
         </form>
       </DialogContent>
     </Dialog>
   );
-};
-
-export default LocationDialog;
+}

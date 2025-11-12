@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { locationsAPI, weatherAPI } from '@/lib/api';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import LocationCard from '@/components/LocationCard';
-import LocationDialog from '@/components/LocationDialog';
-import { LogOut, Plus, Search, Cloud, Loader2 } from 'lucide-react';
-import { toast } from '@/hooks/use-toast';
+import { useState, useEffect } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { locationsAPI, weatherAPI } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import LocationCard from "@/components/LocationCard";
+import LocationDialog from "@/components/LocationDialog";
+import { LogOut, Plus, Search, Cloud, Loader2 } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
 
 interface Location {
   id: number;
@@ -29,7 +29,7 @@ const Dashboard = () => {
   const { logout } = useAuth();
   const [locations, setLocations] = useState<Location[]>([]);
   const [weatherData, setWeatherData] = useState<Weather[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingLocation, setEditingLocation] = useState<Location | null>(null);
   const [loading, setLoading] = useState(true);
@@ -58,21 +58,70 @@ const Dashboard = () => {
     }
   };
 
-  const handleCreateOrUpdate = async (data: { name: string; latitude: number; longitude: number }) => {
+  const handleCreateOrUpdate = async (data: {
+    name: string;
+    latitude: number;
+    longitude: number;
+    temperature: number;
+    humidity: number;
+    windSpeed: number;
+    precipitation: number;
+  }) => {
     try {
       if (editingLocation) {
-        await locationsAPI.update(editingLocation.id, data);
+        // update location
+        await locationsAPI.update(editingLocation.id, {
+          name: data.name,
+          latitude: data.latitude,
+          longitude: data.longitude,
+        });
+
+        // update or create weather for that location
+        const existingWeather = weatherData.find(
+          (w) => w.locationId === editingLocation.id
+        );
+        if (existingWeather) {
+          await weatherAPI.addOrUpdate(editingLocation.id, {
+            temperature: data.temperature,
+            humidity: data.humidity,
+            windSpeed: data.windSpeed,
+            precipitation: data.precipitation,
+          });
+        } else {
+          await weatherAPI.add(editingLocation.id, {
+            temperature: data.temperature,
+            humidity: data.humidity,
+            windSpeed: data.windSpeed,
+            precipitation: data.precipitation,
+          });
+        }
+
         toast({
           title: "Success",
-          description: "Location updated successfully",
+          description: "Location and weather updated successfully",
         });
       } else {
-        await locationsAPI.create(data);
+        // create location
+        const locRes = await locationsAPI.create({
+          name: data.name,
+          latitude: data.latitude,
+          longitude: data.longitude,
+        });
+
+        const newLocId = locRes.data.id;
+        await weatherAPI.add(newLocId, {
+          temperature: data.temperature,
+          humidity: data.humidity,
+          windSpeed: data.windSpeed,
+          precipitation: data.precipitation,
+        });
+
         toast({
           title: "Success",
-          description: "Location created successfully",
+          description: "Location and weather created successfully",
         });
       }
+
       fetchData();
       setEditingLocation(null);
     } catch (error: any) {
@@ -81,13 +130,12 @@ const Dashboard = () => {
         description: error.response?.data?.message || "Operation failed",
         variant: "destructive",
       });
-      throw error;
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Are you sure you want to delete this location?')) return;
-    
+    if (!confirm("Are you sure you want to delete this location?")) return;
+
     try {
       await locationsAPI.delete(id);
       toast({
@@ -134,7 +182,9 @@ const Dashboard = () => {
               </div>
               <div>
                 <h1 className="text-2xl font-bold">Weather Dashboard</h1>
-                <p className="text-sm text-muted-foreground">Monitor locations worldwide</p>
+                <p className="text-sm text-muted-foreground">
+                  Monitor locations worldwide
+                </p>
               </div>
             </div>
             <Button variant="outline" onClick={logout}>
@@ -174,7 +224,9 @@ const Dashboard = () => {
             <Cloud className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
             <h3 className="text-xl font-semibold mb-2">No locations found</h3>
             <p className="text-muted-foreground mb-6">
-              {searchTerm ? 'Try a different search term' : 'Start by adding your first location'}
+              {searchTerm
+                ? "Try a different search term"
+                : "Start by adding your first location"}
             </p>
             {!searchTerm && (
               <Button onClick={handleAddNew}>
